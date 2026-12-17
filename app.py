@@ -4,14 +4,16 @@ import ollama
 
 THINKING_MODELS = {"qwen3.5:2b", "deepseek-r1:1.5b"}
 MODELS = ["llama3.2:latest", "qwen3.5:2b", "deepseek-r1:1.5b"]
+DEFAULT = MODELS.index("deepseek-r1:1.5b")
+VISION_MODEL = "qwen3.5:2b"
 
 @cl.on_settings_update
 async def modelselecter(settings):
     cl.user_session.set("model", settings["model"])
 @cl.on_chat_start
 async def start():
-    await cl.ChatSettings([Select(label="Model", id = "model", values= MODELS, initial_index=2)]).send()
-    cl.user_session.set("model", MODELS[2])
+    await cl.ChatSettings([Select(label="Model", id = "model", values= MODELS, initial_index = DEFAULT)]).send()
+    cl.user_session.set("model", MODELS[DEFAULT])
     cl.user_session.set("history", [{"role": "system", "content":"you are helpfull assistant. answer in short"}])
 
 @cl.on_message
@@ -19,6 +21,12 @@ async def main(message: cl.Message ):
     model = cl.user_session.get("model")
     history = cl.user_session.get("history")
     images=[el.path for el in message.elements if el.mime and el.mime.startswith("image")]
+    status = None
+    if images and model != VISION_MODEL:
+        model = VISION_MODEL
+        status = cl.Message(content=f"⏳ Using {model} to read the image. This can take a while...")
+        await status.send()
+
     user_msg = {"role": "user", "content": message.content}
     if images:
         user_msg["images"] = images
@@ -32,6 +40,9 @@ async def main(message: cl.Message ):
         async for chunk in response:
             thought = chunk.message.thinking
             piece = chunk.message.content
+            if status and (thought or piece):
+                await status.remove()
+                status = None
             if thought:
                 if thinking_step is None:
                     thinking_step = cl.Step(name = "thinking")
