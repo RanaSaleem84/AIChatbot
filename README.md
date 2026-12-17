@@ -11,6 +11,11 @@ A chatbot that runs entirely on your own computer. It uses [Ollama](https://olla
 - **Thinking panel:** reasoning models show their step-by-step thinking in a collapsible block, separate from the final answer.
 - **Error handling:** if Ollama is not running or a model fails, the app shows a clear message and stays usable.
 
+## Design choices
+- **Lightweight default:** chats start with `deepseek-r1:1.5b`.
+- **Automatic vision model:** when an image is attached, that message goes to `qwen3.5:2b`.
+- **Images are not kept in memory:** this keeps later requests small. To ask about an image again, attach it again.
+
 ## Requirements
 
 - **Python 3.10 to 3.13.** Python 3.14 and newer are not supported by the Chainlit version used here.
