@@ -34,7 +34,7 @@ The first model in the list is a general text model, and the other two can show 
 
 ```bash
 git clone <your-repo-url>
-cd AIchatbot
+cd AIChatbot
 
 python3 -m venv venv
 source venv/bin/activate        # Windows (PowerShell): venv\Scripts\activate
